@@ -5,7 +5,8 @@ import clsx from "clsx";
 import { Bookmark, BookmarkCheck, Search, Volume2 } from "lucide-react";
 import { toggleSavedWord } from "@/app/actions";
 import { pickVoice, speak, useVoices } from "@/lib/speech";
-import { btn, Card } from "./ui";
+import { Card } from "./ui";
+import { DictionarySearch } from "./DictionarySearch";
 
 interface Word {
   id: number;
@@ -86,90 +87,22 @@ export function VocabBrowser({ words, savedIds, signedIn, initialTopic }: { word
               {w.synonyms.length > 0 && <p className="mt-2 text-xs text-slate-600"><strong>Paraphrase with:</strong> {w.synonyms.join(", ")}</p>}
             </Card>
           ))}
-          {!shown.length && <p className="text-sm text-slate-500">No words match. Try the dictionary.</p>}
+          {!shown.length && <p className="text-sm text-slate-500">No IELTS list words match. Search the full dictionary on the right.</p>}
         </div>
       </div>
-      <Dictionary initial={q} />
+      <Dictionary />
     </div>
   );
 }
 
-interface DictEntry {
-  word: string;
-  phonetics?: { text?: string; audio?: string }[];
-  meanings: { partOfSpeech: string; definitions: { definition: string; example?: string }[]; synonyms?: string[] }[];
-  sourceUrls?: string[];
-}
-
-/** Looks words up with the free Dictionary API (dictionaryapi.dev, data from Wiktionary). */
-function Dictionary({ initial }: { initial: string }) {
-  const [word, setWord] = useState("");
-  const [entry, setEntry] = useState<DictEntry | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "missing" | "error">("idle");
-
-  const lookup = async (w: string) => {
-    const term = w.trim().toLowerCase();
-    if (!term || !/^[a-z' -]{1,40}$/.test(term)) return;
-    setStatus("loading");
-    setEntry(null);
-    try {
-      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term)}`);
-      if (res.status === 404) return setStatus("missing");
-      if (!res.ok) throw new Error();
-      const data = (await res.json()) as DictEntry[];
-      setEntry(data[0]);
-      setStatus("idle");
-    } catch {
-      setStatus("error");
-    }
-  };
-
-  const audio = entry?.phonetics?.find((p) => p.audio)?.audio;
+/** Sidebar that searches the full dictionary. */
+function Dictionary() {
   return (
     <div className="lg:sticky lg:top-20 lg:self-start">
       <Card>
-        <h2 className="mb-3 font-semibold text-slate-900">Dictionary</h2>
-        <form
-          className="mb-4 flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            lookup(word);
-          }}
-        >
-          <input value={word} onChange={(e) => setWord(e.target.value)} placeholder={initial || "Look up any word"} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          <button className={btn.primary} disabled={status === "loading"}>Look up</button>
-        </form>
-        {status === "loading" && <p className="text-sm text-slate-500">Looking up…</p>}
-        {status === "missing" && <p className="text-sm text-slate-600">No entry found. Check the spelling.</p>}
-        {status === "error" && <p className="text-sm text-rose-700">The dictionary service is not responding. Try again later.</p>}
-        {entry && (
-          <div className="max-h-[60vh] overflow-y-auto">
-            <div className="mb-2 flex items-center gap-2">
-              <h3 className="text-xl font-bold text-slate-900">{entry.word}</h3>
-              <span className="text-slate-500">{entry.phonetics?.find((p) => p.text)?.text}</span>
-              {audio && (
-                <button onClick={() => new Audio(audio).play()} className="text-slate-400 hover:text-indigo-600" aria-label="Play pronunciation">
-                  <Volume2 className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-            {entry.meanings.map((m, i) => (
-              <div key={i} className="mb-3">
-                <p className="text-xs font-semibold uppercase text-indigo-700">{m.partOfSpeech}</p>
-                <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-800">
-                  {m.definitions.slice(0, 3).map((d, j) => (
-                    <li key={j}>
-                      {d.definition}
-                      {d.example && <span className="block italic text-slate-500">&ldquo;{d.example}&rdquo;</span>}
-                    </li>
-                  ))}
-                </ol>
-                {m.synonyms && m.synonyms.length > 0 && <p className="mt-1 text-xs text-slate-600">Synonyms: {m.synonyms.slice(0, 6).join(", ")}</p>}
-              </div>
-            ))}
-            <p className="text-xs text-slate-400">Source: Wiktionary via dictionaryapi.dev (CC BY-SA)</p>
-          </div>
-        )}
+        <h2 className="mb-1 font-semibold text-slate-900">Dictionary</h2>
+        <p className="mb-3 text-sm text-slate-600">Look up any of 128,000 English words: meanings, examples, synonyms and British and American pronunciation.</p>
+        <DictionarySearch />
       </Card>
     </div>
   );

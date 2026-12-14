@@ -8,6 +8,27 @@
       "when": 1797239952991,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797241630542,
+      "tag": "0001_pg_trgm",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797241632046,
+      "tag": "0002_dictionary",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797241944673,
+      "tag": "0003_fuzzystrmatch",
+      "breakpoints": true
     }
   ]
 }

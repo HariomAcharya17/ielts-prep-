@@ -174,3 +174,67 @@ export const coachReports = pgTable(
   },
   (t) => [index("coach_reports_user").on(t.userId, t.createdAt)],
 );
+
+// ---------- Full English dictionary ----------
+// Imported from Open English WordNet (CC BY 4.0), https://en-word.net, by scripts/import-dictionary.mts.
+
+/** One headword, such as "run" or "ice cream". Lookups use `lower`. */
+export const dictEntries = pgTable(
+  "dict_entries",
+  {
+    id: serial("id").primaryKey(),
+    lemma: text("lemma").notNull().unique(),
+    lower: text("lower").notNull(),
+    /** IPA per part of speech; variety is "GB", "US" or absent when both accents agree. */
+    pronunciations: jsonb("pronunciations").$type<{ pos: string; ipa: string; variety?: string }[]>().notNull().default([]),
+    /** Irregular inflected forms, such as "ran" and "running" for "run". */
+    forms: jsonb("forms").$type<string[]>().notNull().default([]),
+  },
+  (t) => [
+    index("dict_entries_lower").on(t.lower.op("text_pattern_ops")),
+    index("dict_entries_trgm").using("gin", t.lower.op("gin_trgm_ops")),
+  ],
+);
+
+/** A meaning shared by several words (a WordNet synset). */
+export const dictSynsets = pgTable("dict_synsets", {
+  id: text("id").primaryKey(),
+  pos: text("pos").notNull(),
+  /** Topic group, such as noun.food or verb.motion. */
+  category: text("category").notNull(),
+  definition: text("definition").notNull(),
+  examples: jsonb("examples").$type<string[]>().notNull().default([]),
+  /** All words with this meaning: the synonyms. */
+  members: jsonb("members").$type<string[]>().notNull().default([]),
+});
+
+/** One meaning of one word, in the dictionary's order. */
+export const dictSenses = pgTable(
+  "dict_senses",
+  {
+    id: serial("id").primaryKey(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => dictEntries.id, { onDelete: "cascade" }),
+    synsetId: text("synset_id")
+      .notNull()
+      .references(() => dictSynsets.id, { onDelete: "cascade" }),
+    pos: text("pos").notNull(),
+    ord: integer("ord").notNull(),
+    examples: jsonb("examples").$type<string[]>().notNull().default([]),
+    antonyms: jsonb("antonyms").$type<string[]>().notNull().default([]),
+  },
+  (t) => [index("dict_senses_entry").on(t.entryId, t.ord)],
+);
+
+/** Inflected forms pointing to their headword, so "ran" finds "run". */
+export const dictForms = pgTable(
+  "dict_forms",
+  {
+    form: text("form").notNull(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => dictEntries.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.form, t.entryId] })],
+);

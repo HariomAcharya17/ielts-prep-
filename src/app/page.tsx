@@ -12,7 +12,7 @@ const MODULES = [
 const EXTRAS = [
   { icon: Bot, title: "AI coach agent", text: "Looks through every answer you've given, finds the question types and criteria where you lose marks, and builds a 7-day plan.", href: "/coach" },
   { icon: Languages, title: "Accent training", text: "Talk out loud with a British or an American tutor, and shadow sentences that sound different in each accent.", href: "/accent" },
-  { icon: BookMarked, title: "Vocabulary & dictionary", text: "IELTS topic words with examples and synonyms, plus a dictionary for any word.", href: "/vocabulary" },
+  { icon: BookMarked, title: "Vocabulary & dictionary", text: "IELTS topic words with examples and synonyms, plus a full 128,000-word dictionary with British and American pronunciation.", href: "/dictionary" },
   { icon: SpellCheck, title: "Grammar", text: "Short lessons on the structures examiners reward, each with a quick quiz.", href: "/grammar" },
 ];
 

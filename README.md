@@ -6,7 +6,8 @@ BandUp is a free IELTS Academic practice platform. It has:
 - **Instant marking.** Reading and Listening are marked against answer keys and converted to bands with the published IELTS raw-score guides. Writing and Speaking are marked by an AI examiner on the four official criteria.
 - **An AI coach agent** that uses tools to look up your scores, accuracy by question type and skill, recent mistakes and Writing/Speaking criteria. It then ranks your weak areas with evidence, writes a 7-day plan and links to the right tests and lessons.
 - **Accent training.** Spoken conversation with a British (London) or an American (Chicago) tutor, plus shadowing drills that compare the two accents.
-- **Vocabulary and dictionary.** IELTS topic words with examples and synonyms, saved-word lists and a lookup for any word.
+- **Full English dictionary.** 128,000 headwords and 185,000 senses with definitions, examples, synonyms, antonyms, British and American IPA and spoken pronunciation. It has autocomplete and finds inflected forms (ran → run, studies → study). It suggests corrections for misspellings (recieve → receive). Grammar words such as "the" and "of" come from Wiktionary.
+- **IELTS vocabulary.** Topic words with examples, synonyms for paraphrasing and saved-word lists.
 - **Grammar lessons** on what examiners reward, each with a quiz.
 
 ## Tech stack
@@ -17,7 +18,7 @@ BandUp is a free IELTS Academic practice platform. It has:
 | Database | Neon Postgres, Drizzle ORM and migrations |
 | AI | Groq (free tier, OpenAI-compatible API): `openai/gpt-oss-120b` for marking and the agent, `llama-3.3-70b-versatile` for live chat, with automatic fallbacks |
 | Voice | Browser Web Speech API: `speechSynthesis` for the examiner and tutors, `SpeechRecognition` for answers (best in Chrome or Edge) |
-| Dictionary | dictionaryapi.dev (Wiktionary data, CC BY-SA) |
+| Dictionary | Open English WordNet 2026 in Neon (CC BY 4.0), with `pg_trgm` and `fuzzystrmatch` for search and spelling suggestions; Wiktionary via kaikki.org (CC BY-SA) for grammar words |
 | Tests | Vitest |
 
 ## Setup
@@ -29,6 +30,7 @@ neon env pull -s postgres --file .env.local  # writes DATABASE_URL and DATABASE_
 npm run db:migrate                         # create the tables
 npm run db:seed                            # tests, answer keys, vocabulary, grammar
 npm run db:import-essays                   # 8,000 band-scored essays from Hugging Face (a few minutes)
+npm run db:import-dictionary               # 128,000-word English dictionary (about a minute)
 npm run dev
 ```
 
@@ -44,6 +46,8 @@ Real IELTS papers are copyrighted by Cambridge, the British Council and IDP, so 
 - **Band conversion:** the published IELTS raw-score-to-band guides for Listening and Academic Reading (`src/lib/scoring.ts`).
 - **Writing and Speaking criteria:** summaries, in our own words, of the public IELTS band descriptors (`src/lib/server/examiner.ts`).
 - **Writing calibration:** [chillies/ielts-writing-task2-essays](https://huggingface.co/datasets/chillies/ielts-writing-task2-essays) (CC BY 4.0), 7,900+ Task 2 essays with band scores. Before marking, the AI examiner is shown excerpts at bands 5, 6.5 and 8 to anchor its scale. These scores come from Writing9's scorer, not from official examiners, so they are used only as calibration.
+
+- **Dictionary:** [Open English WordNet](https://en-word.net) 2026 (CC BY 4.0), imported by `scripts/import-dictionary.mts`. WordNet leaves out grammar words (articles, pronouns, prepositions, conjunctions), so those are fetched at lookup time from the English Wiktionary extract at [kaikki.org](https://kaikki.org) (CC BY-SA).
 
 All scores are estimates, as they are on every practice platform.
 
@@ -89,3 +93,4 @@ Add a `SeedTest` to `src/content/reading.ts`, `listening.ts` or `writing-speakin
 | `npm run db:migrate` | Apply migrations (direct Neon connection) |
 | `npm run db:seed` | Load tests, vocabulary and grammar |
 | `npm run db:import-essays` | Import the Hugging Face essay dataset |
+| `npm run db:import-dictionary` | Import the full English dictionary |

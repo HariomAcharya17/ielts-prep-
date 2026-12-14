@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/coach", label: "AI coach", auth: true },
   { href: "/accent", label: "Accent" },
   { href: "/vocabulary", label: "Vocabulary" },
+  { href: "/dictionary", label: "Dictionary" },
   { href: "/grammar", label: "Grammar" },
 ];
 
