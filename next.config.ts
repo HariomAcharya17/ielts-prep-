@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Pages read the signed-in user from a cookie on every request, so they render
+  // dynamically. Cache Components is left off to keep data loading simple.
   turbopack: {
     rules: {
       "*.css": {
